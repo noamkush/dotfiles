@@ -1,0 +1,4 @@
+# Load snapd PATH and XDG_DATA_DIRS in Zsh
+if [ -r /etc/profile.d/apps-bin-path.sh ]; then
+    emulate sh -c 'source /etc/profile.d/apps-bin-path.sh'
+fi
