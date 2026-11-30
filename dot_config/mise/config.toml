@@ -1,0 +1,26 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[settings]
+minimum_release_age = "7d"
+
+[tools]
+aws-cli = "latest"
+chezmoi = "latest"
+gh = "latest"
+delta = "latest"
+jq = "latest"
+just = "latest"
+opentofu = "latest"
+ripgrep = "latest"
+sops = "latest"
+starship = "latest"
+terragrunt = "latest"
+uv = "latest"
+"pipx:prek" = "latest"
+"aqua:anomalyco/opencode" = "latest"
+"npm:skills" = "latest"
+"github:nolabs-ai/nono" = "latest"
+"github:alltuner/mise-completions-sync" = "latest"
+
+[hooks]
+postinstall = "misecompsync --shell zsh"

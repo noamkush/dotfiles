@@ -1,0 +1,4 @@
+schema_version = 1
+
+[tools]
+nono = { zsh = "nono completion zsh", bash = "nono completion bash" }
