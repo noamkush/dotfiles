@@ -1,58 +1,36 @@
 HISTFILE=~/.zhistory
 HISTSIZE=1000000
 SAVEHIST=1000000
+setopt INC_APPEND_HISTORY histignorespace noautomenu nobeep
 bindkey -e
 
-# Write to the history file immediately after each command (prevents loss on crash)
-setopt INC_APPEND_HISTORY
-
-# Append history to the history file (default, but good to be explicit)
-setopt APPEND_HISTORY
-
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-BREW_PREFIX=$(brew --prefix)
+FPATH="$HOMEBREW_PREFIX/share/zsh-completions:$FPATH"
 
-FPATH="$BREW_PREFIX/share/zsh-completions:$FPATH"
-
-# The following lines were added by compinstall
-zstyle :compinstall filename '/home/noam/.zshrc'
-
-autoload -Uz compinit
-autoload -U +X bashcompinit && bashcompinit
-compinit
-complete -o nospace -C /home/linuxbrew/.linuxbrew/bin/terragrunt terragrunt
-# End of lines added by compinstall
-
-source $BREW_PREFIX/opt/antidote/share/antidote/antidote.zsh
+source $HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh
 antidote load
 
-# Use bash-like word definitions for navigation and operations
-autoload -Uz select-word-style
-select-word-style bash
-setopt noautomenu
-setopt nobeep
-
-# Disable real-time history sharing between concurrent sessions
+# OMZ lib/history.zsh enables SHARE_HISTORY; turn it back off
 unsetopt SHARE_HISTORY
 
-# Use C-w to kill back to the previous space
+autoload -Uz compinit && compinit
+autoload -Uz bashcompinit && bashcompinit
+complete -o nospace -C $HOMEBREW_PREFIX/bin/terragrunt terragrunt
+
+# Bash-like word navigation; C-w kills back to the previous space
+autoload -Uz select-word-style
+select-word-style bash
 zle -N backward-kill-space-word backward-kill-word-match
 zstyle :zle:backward-kill-space-word word-style space
 bindkey '^W' backward-kill-space-word
-
 bindkey '\e[1;5C' forward-word        # ctrl right
 bindkey '\e[1;5D' backward-word       # ctrl left
 
 eval "$(starship init zsh)"
 
-# HSTR configuration
-alias hh=hstr                    # hh to be alias for hstr
-setopt histignorespace           # skip cmds w/ leading space from history
-export HSTR_CONFIG=hicolor       # get more colors
-# bindkey -s "\C-r" "\C-a hstr -- \C-j"     # bind hstr to Ctrl-r (for Vi mode check doc)
-# export HSTR_TIOCSTI=y
-
-# https://github.com/dvorka/hstr/issues/452
+# HSTR without TIOCSTI: https://github.com/dvorka/hstr/issues/452
+export HSTR_CONFIG=hicolor
+export HSTR_TIOCSTI=n
 hstr_no_tiocsti() {
     zle -I
     { HSTR_OUT="$( { </dev/tty hstr ${BUFFER}; } 2>&1 1>&3 3>&- )"; } 3>&1;
@@ -62,18 +40,21 @@ hstr_no_tiocsti() {
 }
 zle -N hstr_no_tiocsti
 bindkey '\C-r' hstr_no_tiocsti
-export HSTR_TIOCSTI=n
 
-# enable color support of ls and also add handy aliases
-if [ -x /usr/bin/dircolors ]; then
-    alias grep='grep --color=auto'
-    alias fgrep='fgrep --color=auto'
-    alias egrep='egrep --color=auto'
-fi
-
-alias gprunesquashmerged='git checkout -q develop && git for-each-ref refs/heads/ "--format=%(refname:short)" | while read branch; do mergeBase=$(git merge-base develop $branch) && [[ $(git cherry develop $(git commit-tree $(git rev-parse "$branch^{tree}") -p $mergeBase -m _)) == "-"* ]] && git branch -D $branch; done'
+alias grep='grep --color=auto'
 alias tg=terragrunt
 
-export TG_LOG_CUSTOM_FORMAT="%time(format=H:i,color=light-black) %prefix(path=short-relative,color=gradient,suffix=': ')%msg(path=relative)"
+# Delete local branches whose changes were squash-merged into develop
+gprunesquashmerged() {
+    local branch mergeBase
+    git checkout -q develop || return
+    git for-each-ref refs/heads/ --format='%(refname:short)' | while read -r branch; do
+        mergeBase=$(git merge-base develop "$branch") || continue
+        if [[ $(git cherry develop "$(git commit-tree "$(git rev-parse "$branch^{tree}")" -p "$mergeBase" -m _)") == "-"* ]]; then
+            git branch -D "$branch"
+        fi
+    done
+}
 
+export TG_LOG_CUSTOM_FORMAT="%time(format=H:i,color=light-black) %prefix(path=short-relative,color=gradient,suffix=': ')%msg(path=relative)"
 export UV_PYTHON_PREFERENCE=only-managed
