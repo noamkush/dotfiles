@@ -6,6 +6,9 @@ bindkey -e
 
 fpath=(${XDG_DATA_HOME:-$HOME/.local/share}/mise-completions/zsh $fpath)
 
+# Before antidote so plugins can find mise-installed tools (e.g. zsh-eza needs eza)
+eval "$(mise activate zsh)"
+
 source ~/.antidote/antidote.zsh
 antidote load
 
@@ -13,7 +16,6 @@ antidote load
 unsetopt SHARE_HISTORY
 
 autoload -Uz compinit && compinit
-eval "$(mise activate zsh)"
 autoload -Uz bashcompinit && bashcompinit
 complete -o nospace -C terragrunt terragrunt
 complete -C aws_completer aws
