@@ -1,0 +1,17 @@
+{{ if and (eq .chezmoi.os "linux") (lookPath "apt-get") -}}
+#!/bin/sh
+set -eu
+
+set --{{ range .apt }} {{ . | quote }}{{ end }}
+
+missing=""
+for package in "$@"; do
+  dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed" \
+    || missing="$missing $package"
+done
+[ -z "$missing" ] && exit 0
+
+sudo apt-get update
+# shellcheck disable=SC2086
+sudo apt-get install -y $missing
+{{ end -}}

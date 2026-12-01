@@ -1,0 +1,23 @@
+apt:
+  # Shell and CLI
+  - zsh
+  - hstr
+  - etckeeper
+  - gdb
+  - swig
+  - locales-all
+  - uidmap
+  - gnome-keyring
+  # Docker
+  - docker.io
+  - docker-compose-v2
+  - docker-buildx
+  # Native libraries for Python packages
+  - build-essential
+  - graphviz
+  - libgraphviz-dev  # pygraphviz
+  - postgresql-client
+  - libpq-dev        # psycopg
+  - libfuse2t64      # AppImages
+  # GUI
+  - meld
