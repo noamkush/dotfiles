@@ -41,6 +41,7 @@
     { "action": "shell", "resource": "git log *", "effect": "allow" },
     { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
     { "action": "shell", "resource": "git ls-tree *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-remote *", "effect": "allow" },
     { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
     { "action": "shell", "resource": "git range-diff *", "effect": "allow" },
     { "action": "shell", "resource": "git reflog *", "effect": "allow" },
