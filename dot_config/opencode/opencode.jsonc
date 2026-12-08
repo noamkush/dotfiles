@@ -7,6 +7,7 @@
     { "action": "shell", "resource": "cat *", "effect": "allow" },
     { "action": "shell", "resource": "cut *", "effect": "allow" },
     { "action": "shell", "resource": "diff *", "effect": "allow" },
+    { "action": "shell", "resource": "dig *", "effect": "allow" },
     { "action": "shell", "resource": "docker info", "effect": "allow" },
     { "action": "shell", "resource": "du *", "effect": "allow" },
     { "action": "shell", "resource": "echo *", "effect": "allow" },
@@ -18,6 +19,7 @@
     { "action": "shell", "resource": "gh pr view *", "effect": "allow" },
     { "action": "shell", "resource": "gh project view *", "effect": "allow" },
     { "action": "shell", "resource": "gh repo view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh run download *", "effect": "allow" },
     { "action": "shell", "resource": "gh run list *", "effect": "allow" },
     { "action": "shell", "resource": "gh run view *", "effect": "allow" },
     { "action": "shell", "resource": "gh run watch *", "effect": "allow" },
@@ -58,6 +60,7 @@
     { "action": "shell", "resource": "ls *", "effect": "allow" },
     { "action": "shell", "resource": "mkdir *", "effect": "allow" },
     { "action": "shell", "resource": "nl *", "effect": "allow" },
+    { "action": "shell", "resource": "prek run *", "effect": "allow" },
     { "action": "shell", "resource": "printf *", "effect": "allow" },
     { "action": "shell", "resource": "pwd *", "effect": "allow" },
     { "action": "shell", "resource": "rg *", "effect": "allow" },
@@ -91,11 +94,13 @@
     { "action": "shell", "resource": "uv run pytest *", "effect": "allow" },
     { "action": "shell", "resource": "uv run ruff *", "effect": "allow" },
     { "action": "shell", "resource": "uvx prek run *", "effect": "allow" },
+    { "action": "shell", "resource": "yq *", "effect": "allow" },
 
     // V1 asked before touching paths outside the project; V2 allows them by default.
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
     { "action": "external_directory", "resource": "~/.local/share/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.opencode/plan", "effect": "allow" },
 
     { "action": "edit", "resource": "*", "effect": "allow" },
     { "action": "edit", "resource": "*.env", "effect": "deny" },
@@ -108,7 +113,7 @@
       "model": "anthropic/claude-sonnet-5-5"
     },
     "reviewer": {
-      "description": "Reviews implementation diffs for correctness, regressions, and drift.",
+      "description": "Use for ANY code review: your own changes before reporting them done, a branch, a PR, or a review command or workflow. Has full tool access (shell, tests, issue tracker and GitHub reads, skills, nested subagents). Prefer it over general whenever the task is judging code rather than writing it. Give it the diff and requirements, not your conclusions.",
       "mode": "subagent",
       "model": "anthropic/claude-opus-5-5",
     },
