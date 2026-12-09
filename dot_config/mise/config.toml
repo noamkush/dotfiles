@@ -26,4 +26,4 @@ uv = "latest"
 "github:alltuner/mise-completions-sync" = "latest"
 
 [hooks]
-postinstall = "misecompsync --shell zsh"
+postinstall = "misecompsync --shell zsh && mise completion zsh > ${XDG_DATA_HOME:-$HOME/.local/share}/mise-completions/zsh/_mise"
