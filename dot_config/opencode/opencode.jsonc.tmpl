@@ -142,8 +142,8 @@
     }
   },
   "plugins": [
-    "opencode-with-claude",
-    "@mohak34/opencode-notifier",
+    "opencode-with-claude@{{ output "mise" "latest" "npm:opencode-with-claude" | trim }}",
+    "@mohak34/opencode-notifier@{{ output "mise" "latest" "npm:@mohak34/opencode-notifier" | trim }}",
     {
       "package": "./local-plugins/env",
       "options": {
