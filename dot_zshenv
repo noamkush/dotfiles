@@ -4,7 +4,8 @@
 
 export LESS='--no-init -R --shift 4 --LONG-PROMPT --quit-if-one-screen --silent'
 
-if [ -f "$HOME/.zshenv.local" ]; then
+# Holds secrets; keep them out of OpenCode's tool shells
+if [ -z "$OPENCODE" ] && [ -f "$HOME/.zshenv.local" ]; then
 	source "$HOME/.zshenv.local"
 fi
 

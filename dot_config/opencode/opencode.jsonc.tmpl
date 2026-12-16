@@ -124,6 +124,11 @@
 
     { "action": "edit", "resource": "*", "effect": "allow" },
     { "action": "edit", "resource": "*.env", "effect": "deny" },
+
+    // Holds secrets.
+    { "action": "read", "resource": "~/.zshenv.local", "effect": "deny" },
+    { "action": "edit", "resource": "~/.zshenv.local", "effect": "deny" },
+    { "action": "shell", "resource": "*zshenv.local*", "effect": "deny" },
   ],
   "agents": {
     "explore": {
@@ -150,7 +155,9 @@
         // Set for every shell tool command. Use {env:NAME} or {file:~/path} for per-machine secrets.
         "vars": {
           "PREK_QUIET": "1"
-        }
+        },
+        // Secrets inherited from the shell that started OpenCode.
+        "unset": ["GITHUB_HOMELEND_PAT"]
       }
     }
   ],
