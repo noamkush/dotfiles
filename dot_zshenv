@@ -8,5 +8,10 @@ if [ -f "$HOME/.zshenv.local" ]; then
 	source "$HOME/.zshenv.local"
 fi
 
+# Load snapd PATH and XDG_DATA_DIRS in every Zsh, not just login shells (mise is a snap)
+if [ -r /etc/profile.d/apps-bin-path.sh ]; then
+    emulate sh -c 'source /etc/profile.d/apps-bin-path.sh'
+fi
+
 export PATH="$PATH:$HOME/.local/bin"
 export BROWSER="cmd.exe /C start"
