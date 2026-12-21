@@ -1,0 +1,133 @@
+{
+  "$schema": "https://nono.sh/schemas/profile.json",
+  "meta": {
+    "name": "opencode",
+    "version": "3",
+    "description": "nolabs-ai/opencode pack 0.4.1, inlined so opencode config is read-only, hardened for unattended agents: mise tools, no host sockets, env allowlist, git over HTTPS with GH_TOKEN. Launch through ocs from the repo root."
+  },
+  // Not extending nolabs-ai/opencode: its read+write grant on ~/.config/opencode can't be removed by a child profile.
+  "extends": "default",
+  "groups": {
+    "include": [
+      "node_runtime",
+      "rust_runtime",
+      "python_runtime",
+      { "name": "linux_sysfs_read", "when": "linux" },
+      "nix_runtime",
+      "git_config",
+      "unlink_protection",
+      { "name": "opencode_linux", "when": "linux" },
+      "mise_manager"
+    ]
+  },
+  "security": {
+    "signal_mode": "isolated",
+    "capability_elevation": false
+  },
+  "workdir": {
+    "access": "readwrite"
+  },
+  "open_urls": {
+    "allow_origins": ["https://auth.openai.com", "https://claude.ai", "https://github.com"],
+    "allow_localhost": true
+  },
+  "rollback": {
+    "exclude_patterns": ["node_modules", ".next", "__pycache__", "target", ".opencode"],
+    "exclude_globs": ["*.tmp.[0-9]*.[0-9]*"]
+  },
+  // WSL2 rejects af_unix_mediation (seccomp notify EBUSY), so host sockets are hidden with mount masks instead.
+  "linux": {
+    "isolate": {
+      "mounts": true,
+      "extra_masks": ["/run/WSL", "$HOME/.config/herdr", "$HOME/.config/opencode/service.json"]
+    }
+  },
+  "filesystem": {
+    "allow": [
+      // The sandbox's own XDG_CACHE_HOME: caches it writes (plugin code, uv, prek) are never read by unsandboxed tools.
+      "$HOME/.cache/nono-opencode",
+      // Meridian session state and locks; hard-coded path, no code.
+      "$HOME/.cache/meridian",
+      "$HOME/.local/share/opencode",
+      "$HOME/.local/share/opentui",
+      "$HOME/.local/state/opencode",
+      // Sandbox-only CLAUDE_CONFIG_DIR with its own login, so ~/.claude hooks and settings stay out of reach.
+      "$HOME/.local/share/nono-opencode/claude",
+      "$NONO_CONFIG/profile-drafts",
+      "$TMPDIR"
+    ],
+    "read": [
+      // Plugins, config and instructions here run unsandboxed in plain opencode, so agents may not change them.
+      "$HOME/.config/opencode",
+      "$HOME/.opencode",
+      "$NONO_PACKAGES",
+      "$NONO_CONFIG/profiles",
+      "$HOME/.agents",
+      "$HOME/work/opencode-cursor"
+    ],
+    "suppress_save_prompt": [
+      "$NONO_PACKAGES/nolabs-ai/opencode"
+    ],
+    "read_file": [
+      "/etc/gitconfig",
+      "/etc/machine-id"
+    ]
+  },
+  "environment": {
+    "allow_vars": [
+      "PATH",
+      "HOME",
+      "USER",
+      "LOGNAME",
+      "SHELL",
+      "LANG",
+      "LC_*",
+      "TERM",
+      "COLORTERM",
+      "TERM_PROGRAM",
+      "TERM_PROGRAM_VERSION",
+      "TMPDIR",
+      "XDG_DATA_DIRS",
+      "WSL_DISTRO_NAME",
+      "LESS",
+      "PAGER",
+      "LS_COLORS",
+      "LSCOLORS",
+      "MANPATH",
+      "NVM_BIN",
+      "NVM_DIR",
+      "NVM_INC",
+      "UV_PYTHON_PREFERENCE",
+      "TG_*",
+      "TF_PLUGIN_CACHE_DIR",
+      "GH_TOKEN",
+      "GITHUB_API_KEY",
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY",
+      "AWS_SESSION_TOKEN",
+      "AWS_CREDENTIAL_EXPIRATION",
+      "AWS_REGION",
+      "AWS_DEFAULT_REGION"
+    ],
+    "set_vars": {
+      "FIELD_ENCRYPTION_KEY": "ci-field-encryption-key",
+      "DOCKER_HOST": "unix:///nonexistent/nono-opencode-no-docker.sock",
+      "AWS_CONFIG_FILE": "/dev/null",
+      "AWS_SHARED_CREDENTIALS_FILE": "/dev/null",
+      "XDG_CACHE_HOME": "$HOME/.cache/nono-opencode",
+      "npm_config_cache": "$HOME/.cache/nono-opencode/npm",
+      "CLAUDE_CONFIG_DIR": "$HOME/.local/share/nono-opencode/claude",
+      "GH_CONFIG_DIR": "$HOME/.cache/nono-opencode/gh",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "url.https://github.com/.insteadOf",
+      "GIT_CONFIG_VALUE_0": "git@github.com:",
+      "GIT_CONFIG_KEY_1": "url.https://github.com/.insteadOf",
+      "GIT_CONFIG_VALUE_1": "ssh://git@github.com/",
+      "GIT_CONFIG_KEY_2": "credential.https://github.com.helper",
+      "GIT_CONFIG_VALUE_2": "",
+      "GIT_CONFIG_KEY_3": "credential.https://github.com.helper",
+      "GIT_CONFIG_VALUE_3": "!gh auth git-credential"
+    }
+  }
+}

@@ -60,5 +60,25 @@ gprunesquashmerged() {
     done
 }
 
+# OpenCode in the nono sandbox with no permission prompts: ocs [--aws <profile>-agent] [opencode args...]
+# Only the fine-grained PAT and, on request, an -agent AWS profile's temporary keys enter the sandbox
+ocs() {
+    local -a vars=(GH_TOKEN="$GITHUB_API_KEY")
+    if [[ $1 == --aws ]]; then
+        local profile=$2 creds
+        shift 2
+        if [[ $profile != *-agent ]]; then
+            print -u2 "ocs: only *-agent AWS profiles may enter the sandbox"
+            return 1
+        fi
+        creds=$(aws configure export-credentials --profile "$profile" --format env-no-export) || return
+        vars+=(${(f)creds} AWS_REGION="$(aws configure get region --profile "$profile")")
+    fi
+    # Landlock can only grant paths that exist
+    mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/claude
+    # HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
+    env "${vars[@]}" HERDR_AGENT=opencode nono run --profile opencode --allow-cwd -- opencode --standalone --auto "$@"
+}
+
 export TG_LOG_CUSTOM_FORMAT="%time(format=H:i,color=light-black) %prefix(path=short-relative,color=gradient,suffix=': ')%msg(path=relative)"
 export UV_PYTHON_PREFERENCE=only-managed
