@@ -1,4 +1,5 @@
 schema_version = 1
 
 [tools]
+herdr = { zsh = "herdr completion zsh", bash = "herdr completion bash" }
 nono = { zsh = "nono completion zsh", bash = "nono completion bash" }
