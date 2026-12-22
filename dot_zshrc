@@ -60,9 +60,24 @@ gprunesquashmerged() {
     done
 }
 
+# Log Claude in for ocs, which keeps its own login apart from ~/.claude
+# Sandboxed because agents can write to this config dir, so an unsandboxed claude could run hooks they planted
+ocs-login() {
+    local claude=$(readlink -f ~/.local/bin/claude) dir=~/.local/share/nono-opencode/claude
+    # Landlock can only grant paths that exist
+    mkdir -p ~/.cache/nono-opencode "$dir"
+    (cd "$dir" && nono run --profile opencode --allow-cwd --read-file "$claude" -- "$claude" auth login)
+}
+
 # OpenCode in the nono sandbox with no permission prompts: ocs [--aws <profile>-agent] [opencode args...]
+# Needs a one-time ocs-login, repeated when the login expires
 # Only the fine-grained PAT and, on request, an -agent AWS profile's temporary keys enter the sandbox
 ocs() {
+    if ! jq -e '.claudeAiOauth | . != null and (.refreshTokenExpiresAt // infinite) > now * 1000' \
+        ~/.local/share/nono-opencode/claude/.credentials.json &>/dev/null; then
+        print -u2 "ocs: Claude login for the sandbox is missing or expired; run ocs-login"
+        return 1
+    fi
     local -a vars=(GH_TOKEN="$GITHUB_API_KEY")
     if [[ $1 == --aws ]]; then
         local profile=$2 creds
