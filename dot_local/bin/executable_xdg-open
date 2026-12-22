@@ -1,0 +1,19 @@
+#!/bin/sh
+# Open web links in the Windows browser from WSL
+
+# In the nono sandbox BROWSER is nono's helper, which checks the link and runs this script again outside
+if [ -n "$NONO_CAP_FILE" ]; then
+    exec "$BROWSER" "$@"
+fi
+
+# FileProtocolHandler would also run programs, so only pass it web links
+case $1 in
+    http://* | https://*) ;;
+    *)
+        echo "xdg-open: only http(s) links are supported" >&2
+        exit 1
+        ;;
+esac
+
+# Not "cmd.exe /C start", which would run commands embedded in a link
+exec /mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler "$1"

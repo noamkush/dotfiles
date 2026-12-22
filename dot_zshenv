@@ -15,4 +15,7 @@ if [ -r /etc/profile.d/apps-bin-path.sh ]; then
 fi
 
 export PATH="$PATH:$HOME/.local/bin"
-export BROWSER="cmd.exe /C start"
+# nono sets its own BROWSER in the sandbox
+if [ -z "$NONO_CAP_FILE" ]; then
+    export BROWSER=xdg-open
+fi

@@ -65,8 +65,9 @@ gprunesquashmerged() {
 ocs-login() {
     local claude=$(readlink -f ~/.local/bin/claude) dir=~/.local/share/nono-opencode/claude
     # Landlock can only grant paths that exist
-    mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/state "$dir"
-    (cd "$dir" && nono run --profile opencode --allow-cwd --read-file "$claude" -- "$claude" auth login)
+    mkdir -p ~/.cache/nono-opencode/tmp ~/.local/share/nono-opencode/state "$dir"
+    # nono's browser helper lives in TMPDIR, and the sandbox can't see the host's /tmp
+    (cd "$dir" && TMPDIR=~/.cache/nono-opencode/tmp nono run --profile opencode --allow-cwd --read-file "$claude" -- "$claude" auth login)
 }
 
 # OpenCode in the nono sandbox with no permission prompts: ocs [--aws <profile>-agent] [opencode args...]
@@ -90,7 +91,9 @@ ocs() {
         vars+=(${(f)creds} AWS_REGION="$(aws configure get region --profile "$profile")")
     fi
     # Landlock can only grant paths that exist
-    mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/{claude,state}
+    mkdir -p ~/.cache/nono-opencode/tmp ~/.local/share/nono-opencode/{claude,state}
+    # nono's browser helper lives in TMPDIR, and the sandbox can't see the host's /tmp
+    vars+=(TMPDIR="$HOME/.cache/nono-opencode/tmp")
     # HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
     # nono makes its own environ unreadable, so a parent sh carries the hint; "exit" stops sh from exec'ing nono
     env "${vars[@]}" HERDR_AGENT=opencode sh -c '"$@"; exit $?' ocs \

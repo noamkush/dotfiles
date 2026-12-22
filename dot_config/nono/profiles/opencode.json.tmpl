@@ -28,7 +28,7 @@
     "access": "readwrite"
   },
   "open_urls": {
-    "allow_origins": ["https://auth.openai.com", "https://claude.ai", "https://github.com"],
+    "allow_origins": ["https://auth.openai.com", "https://claude.ai", "https://claude.com", "https://github.com"{{ with get . "jiraOrigin" }}, {{ . | quote }}{{ end }}],
     "allow_localhost": true
   },
   "rollback": {
@@ -55,6 +55,9 @@
       // Sandbox-only CLAUDE_CONFIG_DIR with its own login, so ~/.claude hooks and settings stay out of reach.
       "$HOME/.local/share/nono-opencode/claude",
       "$NONO_CONFIG/profile-drafts",
+      // The sandbox's private /tmp, gone when it exits.
+      "/tmp",
+      // Set by ocs to a folder the sandbox can see, for nono's browser helper.
       "$TMPDIR"
     ],
     "read": [
@@ -113,6 +116,8 @@
       "AWS_DEFAULT_REGION"
     ],
     "set_vars": {
+      // Keeps the sandbox's temp files out of nono's TMPDIR, which nothing else clears.
+      "TMPDIR": "/tmp",
       "FIELD_ENCRYPTION_KEY": "ci-field-encryption-key",
       "DOCKER_HOST": "unix:///nonexistent/nono-opencode-no-docker.sock",
       "AWS_CONFIG_FILE": "/dev/null",

@@ -1,3 +1,6 @@
+{{- $jiraOrigin := promptStringOnce . "jiraOrigin" "Jira URL without a trailing slash that ocs may open (empty for none)" "" -}}
+[data]
+    jiraOrigin = {{ $jiraOrigin | quote }}
 [diff]
     pager = "delta"
 [merge]
