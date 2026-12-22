@@ -50,7 +50,8 @@
       "$HOME/.cache/meridian",
       "$HOME/.local/share/opencode",
       "$HOME/.local/share/opentui",
-      "$HOME/.local/state/opencode",
+      // The sandbox's own XDG_STATE_HOME: ~/.local/state/opencode holds the unsandboxed service's URL and password.
+      "$HOME/.local/share/nono-opencode/state",
       // Sandbox-only CLAUDE_CONFIG_DIR with its own login, so ~/.claude hooks and settings stay out of reach.
       "$HOME/.local/share/nono-opencode/claude",
       "$NONO_CONFIG/profile-drafts",
@@ -117,6 +118,9 @@
       "AWS_CONFIG_FILE": "/dev/null",
       "AWS_SHARED_CREDENTIALS_FILE": "/dev/null",
       "XDG_CACHE_HOME": "$HOME/.cache/nono-opencode",
+      "XDG_STATE_HOME": "$HOME/.local/share/nono-opencode/state",
+      // Keeps mise on the real, read-only state, where trusted configs are recorded.
+      "MISE_STATE_DIR": "$HOME/.local/state/mise",
       "npm_config_cache": "$HOME/.cache/nono-opencode/npm",
       "CLAUDE_CONFIG_DIR": "$HOME/.local/share/nono-opencode/claude",
       "GH_CONFIG_DIR": "$HOME/.cache/nono-opencode/gh",

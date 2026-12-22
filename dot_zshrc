@@ -65,7 +65,7 @@ gprunesquashmerged() {
 ocs-login() {
     local claude=$(readlink -f ~/.local/bin/claude) dir=~/.local/share/nono-opencode/claude
     # Landlock can only grant paths that exist
-    mkdir -p ~/.cache/nono-opencode "$dir"
+    mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/state "$dir"
     (cd "$dir" && nono run --profile opencode --allow-cwd --read-file "$claude" -- "$claude" auth login)
 }
 
@@ -90,7 +90,7 @@ ocs() {
         vars+=(${(f)creds} AWS_REGION="$(aws configure get region --profile "$profile")")
     fi
     # Landlock can only grant paths that exist
-    mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/claude
+    mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/{claude,state}
     # HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
     # nono makes its own environ unreadable, so a parent sh carries the hint; "exit" stops sh from exec'ing nono
     env "${vars[@]}" HERDR_AGENT=opencode sh -c '"$@"; exit $?' ocs \

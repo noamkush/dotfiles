@@ -10,5 +10,6 @@
 - When looking up a known operation with `search(...)`, pass a `limit` of 1–3.
 - Write `${var}` when a `:` follows a variable (`${ref}:path`): zsh reads `$var:s` and similar as modifiers.
 - `PREK_QUIET=1` is set, so `prek run` prints nothing on success. Exit 0 with no output means every hook passed. Don't rerun it with `-v`, because that clashes with quiet mode.
+- When `XDG_STATE_HOME` contains `nono-opencode`, you are in a sandbox that can't reach the background OpenCode service: pass `--standalone` to `opencode` commands (e.g. `opencode mcp list --standalone`). Without it they fail with `EACCES` on `service.json`.
 - Use subagents for broad codebase exploration whose search output would bloat the context (`explore`), and for independent pieces of work that can run in parallel (`general`). Do targeted lookups (a known file, symbol or string) and small tasks directly.
 - Use a subagent when an unbiased view matters, such as reviewing your own non-trivial changes (`reviewer`) or checking a debugging hypothesis you've been stuck on. Give it the task and the materials (diff, files, requirements), not your conclusions or the answer you expect.
