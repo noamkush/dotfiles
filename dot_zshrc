@@ -92,7 +92,9 @@ ocs() {
     # Landlock can only grant paths that exist
     mkdir -p ~/.cache/nono-opencode ~/.local/share/nono-opencode/claude
     # HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
-    env "${vars[@]}" HERDR_AGENT=opencode nono run --profile opencode --allow-cwd -- opencode --standalone --auto "$@"
+    # nono makes its own environ unreadable, so a parent sh carries the hint; "exit" stops sh from exec'ing nono
+    env "${vars[@]}" HERDR_AGENT=opencode sh -c '"$@"; exit $?' ocs \
+        nono run --profile opencode --allow-cwd -- opencode --standalone --auto "$@"
 }
 
 export TG_LOG_CUSTOM_FORMAT="%time(format=H:i,color=light-black) %prefix(path=short-relative,color=gradient,suffix=': ')%msg(path=relative)"

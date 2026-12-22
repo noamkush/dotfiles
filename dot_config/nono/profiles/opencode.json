@@ -89,6 +89,8 @@
       "TMPDIR",
       "XDG_DATA_DIRS",
       "WSL_DISTRO_NAME",
+      // Only a flag: opencode turns its own tabs off when it's 1. The herdr socket stays masked.
+      "HERDR_ENV",
       "LESS",
       "PAGER",
       "LS_COLORS",
