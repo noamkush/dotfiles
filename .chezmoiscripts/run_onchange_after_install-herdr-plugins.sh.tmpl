@@ -1,0 +1,8 @@
+{{ if lookPath "herdr" -}}
+#!/bin/sh
+set -eu
+
+herdr plugin install kryptamine/herdr-auto-title --ref v{{ output "mise" "latest" "github:kryptamine/herdr-auto-title" | trim }} --yes
+# Fails when no herdr server is running; the plugin then starts with the next one
+herdr plugin action invoke herdr.auto-title.restart || true
+{{ end -}}
