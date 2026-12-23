@@ -96,7 +96,10 @@ ocs() {
     vars+=(TMPDIR="$HOME/.cache/nono-opencode/tmp")
     # HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
     # nono makes its own environ unreadable, so a parent sh carries the hint; "exit" stops sh from exec'ing nono
+    # Leave about a quarter of the CPUs free so agents can't freeze the machine
+    local cpus="0-$(( ($(getconf _NPROCESSORS_ONLN) - 1) * 3 / 4 ))"
     env "${vars[@]}" HERDR_AGENT=opencode sh -c '"$@"; exit $?' ocs \
+        taskset -c "$cpus" nice -n 10 \
         nono run --profile opencode --allow-cwd -- opencode --standalone --auto "$@"
 }
 

@@ -9,6 +9,12 @@ if [ -z "$OPENCODE" ] && [ -f "$HOME/.zshenv.local" ]; then
 	source "$HOME/.zshenv.local"
 fi
 
+# Leave about a quarter of the CPUs free so OpenCode's commands can't freeze the machine; ocs sets this itself
+if [ -n "$OPENCODE" ]; then
+    taskset -cp "0-$(( ($(getconf _NPROCESSORS_ONLN) - 1) * 3 / 4 ))" $$ >/dev/null
+    renice -n 10 -p $$ >/dev/null
+fi
+
 # Load snapd PATH and XDG_DATA_DIRS in every Zsh, not just login shells (mise is a snap)
 if [ -r /etc/profile.d/apps-bin-path.sh ]; then
     emulate sh -c 'source /etc/profile.d/apps-bin-path.sh'

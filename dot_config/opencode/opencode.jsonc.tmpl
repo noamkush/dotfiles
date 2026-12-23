@@ -154,7 +154,9 @@
       "options": {
         // Set for every shell tool command. Use {env:NAME} or {file:~/path} for per-machine secrets.
         "vars": {
-          "PREK_QUIET": "1"
+          "PREK_QUIET": "1",
+          // What pytest -n auto uses. No VITEST_MAX_WORKERS: it overrides fileParallelism: false.
+          "PYTEST_XDIST_AUTO_NUM_WORKERS": "4"
         },
         // Secrets inherited from the shell that started OpenCode.
         "unset": ["GITHUB_API_KEY"]
