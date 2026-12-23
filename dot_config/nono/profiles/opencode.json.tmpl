@@ -75,6 +75,10 @@
     "read_file": [
       "/etc/gitconfig",
       "/etc/machine-id"
+    ],
+    // Opening a new terminal needs this device, or the terminal pane shows "Unable to load terminal".
+    "allow_file": [
+      "/dev/ptmx"
     ]
   },
   "environment": {
