@@ -57,6 +57,8 @@
       "$NONO_CONFIG/profile-drafts",
       // The sandbox's private /tmp, gone when it exits.
       "/tmp",
+      // Python's multiprocessing locks live here.
+      "/dev/shm",
       // Set by ocs to a folder the sandbox can see, for nono's browser helper.
       "$TMPDIR"
     ],
@@ -67,7 +69,14 @@
       "$NONO_PACKAGES",
       "$NONO_CONFIG/profiles",
       "$HOME/.agents",
-      "$HOME/work/opencode-cursor"
+      "$HOME/work/opencode-cursor",
+      "$HOME/.config/chezmoi",
+      // Compiling Python packages that have no wheel, such as psycopg-c.
+      "/usr/include",
+      "/usr/libexec/gcc",
+      // mise's shims run the snap's binary directly; core24 is the snap's base and holds its loader.
+      "/snap/mise",
+      "/snap/core24"
     ],
     "suppress_save_prompt": [
       "$NONO_PACKAGES/nolabs-ai/opencode"
@@ -131,6 +140,10 @@
       // Keeps mise on the real, read-only state, where trusted configs are recorded.
       "MISE_STATE_DIR": "$HOME/.local/state/mise",
       "npm_config_cache": "$HOME/.cache/nono-opencode/npm",
+      // uvx writes here even for one-off runs, and the real one is read-only.
+      "UV_TOOL_DIR": "$HOME/.cache/nono-opencode/uv/tools",
+      // Only avoids a warning about the unreadable ~/.docker; Docker itself stays blocked.
+      "DOCKER_CONFIG": "$HOME/.cache/nono-opencode/docker",
       "CLAUDE_CONFIG_DIR": "$HOME/.local/share/nono-opencode/claude",
       "GH_CONFIG_DIR": "$HOME/.cache/nono-opencode/gh",
       "GIT_TERMINAL_PROMPT": "0",
