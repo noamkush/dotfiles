@@ -132,15 +132,15 @@
   ],
   "agents": {
     "explore": {
-      "model": "anthropic/claude-sonnet-5-5"
+      "model": "anthropic/claude-sonnet-5-6"
     },
     "general": {
-      "model": "anthropic/claude-sonnet-5-5"
+      "model": "anthropic/claude-sonnet-5-6"
     },
     "reviewer": {
       "description": "Use for ANY code review: your own changes before reporting them done, a branch, a PR, or a review command or workflow. Has full tool access (shell, tests, issue tracker and GitHub reads, skills, nested subagents). Prefer it over general whenever the task is judging code rather than writing it. Give it the diff and requirements, not your conclusions.",
       "mode": "subagent",
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
     },
     "title": {
       "model": "anthropic/claude-haiku-5-5"
