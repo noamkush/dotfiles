@@ -28,7 +28,18 @@
     "access": "readwrite"
   },
   "open_urls": {
-    "allow_origins": ["https://auth.openai.com", "https://claude.ai", "https://claude.com", "https://github.com"{{ with get . "jiraOrigin" }}, {{ . | quote }}{{ end }}],
+    "allow_origins": [
+      "https://auth.openai.com",
+      "https://claude.ai",
+      "https://claude.com",
+      "https://github.com",
+      // Login pages of the remote MCP servers, which can be on a different host than the server.
+      "https://app.datadoghq.com",
+      "https://auth.atlassian.com",
+      "https://mcp.coderabbit.ai",
+      "https://mcp.sentry.dev"{{ with get . "jiraOrigin" }},
+      {{ . | quote }}{{ end }}
+    ],
     "allow_localhost": true
   },
   "rollback": {
