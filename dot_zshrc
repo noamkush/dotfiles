@@ -60,51 +60,5 @@ gprunesquashmerged() {
     done
 }
 
-# Log Claude in for ocs, which keeps its own login apart from ~/.claude
-# Sandboxed because agents can write to this config dir, so an unsandboxed claude could run hooks they planted
-ocs-login() {
-    local claude=$(readlink -f ~/.local/bin/claude) dir=~/.local/share/nono-opencode/claude
-    # Landlock can only grant paths that exist
-    mkdir -p ~/.cache/nono-opencode/tmp ~/.local/share/nono-opencode/state "$dir"
-    # nono's browser helper lives in TMPDIR, and the sandbox can't see the host's /tmp
-    (cd "$dir" && TMPDIR=~/.cache/nono-opencode/tmp nono run --profile opencode --allow-cwd --read-file "$claude" -- "$claude" auth login)
-}
-
-# OpenCode in the nono sandbox with no permission prompts: ocs [--aws <profile>-agent] [opencode args...]
-# Needs a one-time ocs-login, repeated when the login expires
-# Only the fine-grained PAT and, on request, an -agent AWS profile's temporary keys enter the sandbox
-ocs() {
-    if ! jq -e '.claudeAiOauth | . != null and (.refreshTokenExpiresAt // infinite) > now * 1000' \
-        ~/.local/share/nono-opencode/claude/.credentials.json &>/dev/null; then
-        print -u2 "ocs: Claude login for the sandbox is missing or expired; run ocs-login"
-        return 1
-    fi
-    local -a vars=(GH_TOKEN="$GITHUB_API_KEY")
-    if [[ $1 == --aws ]]; then
-        local profile=$2 creds
-        shift 2
-        if [[ $profile != *-agent ]]; then
-            print -u2 "ocs: only *-agent AWS profiles may enter the sandbox"
-            return 1
-        fi
-        creds=$(aws configure export-credentials --profile "$profile" --format env-no-export) || return
-        vars+=(${(f)creds} AWS_REGION="$(aws configure get region --profile "$profile")")
-    fi
-    # Landlock can only grant paths that exist
-    mkdir -p ~/.cache/nono-opencode/tmp ~/.local/share/nono-opencode/{claude,state}
-    # nono's browser helper lives in TMPDIR, and the sandbox can't see the host's /tmp
-    vars+=(TMPDIR="$HOME/.cache/nono-opencode/tmp")
-    # HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
-    # nono makes its own environ unreadable, so a parent sh carries the hint; "exit" stops sh from exec'ing nono
-    # Leave about a quarter of the CPUs free so agents can't freeze the machine
-    local cpus="0-$(( ($(getconf _NPROCESSORS_ONLN) - 1) * 3 / 4 ))"
-    # nono why --self only accepts its state file from a temp dir, so the inner sh copies it to the sandbox's /tmp
-    env "${vars[@]}" HERDR_AGENT=opencode sh -c '"$@"; exit $?' ocs \
-        taskset -c "$cpus" nice -n 10 \
-        nono run --profile opencode --allow-cwd -- \
-        sh -c 'cp "$NONO_CAP_FILE" /tmp/ && export NONO_CAP_FILE="/tmp/${NONO_CAP_FILE##*/}" && exec "$@"' ocs \
-        opencode --standalone --auto "$@"
-}
-
 export TG_LOG_CUSTOM_FORMAT="%time(format=H:i,color=light-black) %prefix(path=short-relative,color=gradient,suffix=': ')%msg(path=relative)"
 export UV_PYTHON_PREFERENCE=only-managed

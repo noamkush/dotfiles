@@ -1,0 +1,46 @@
+#!/usr/bin/env zsh
+# OpenCode in the nono sandbox with no permission prompts: ocs [--aws <profile>-agent] [opencode args...]
+# Needs a one-time ocs-login, repeated when the login expires
+# Only the fine-grained PAT and, on request, an -agent AWS profile's temporary keys enter the sandbox
+
+# mise activate only runs in interactive shells
+path+=(~/.local/share/mise/shims)
+
+if ! jq -e '.claudeAiOauth | . != null and (.refreshTokenExpiresAt // infinite) > now * 1000' \
+    ~/.local/share/nono-opencode/claude/.credentials.json &>/dev/null; then
+    print -u2 "ocs: Claude login for the sandbox is missing or expired; run ocs-login"
+    exit 1
+fi
+
+vars=(GH_TOKEN="$GITHUB_API_KEY")
+if [[ $1 == --aws ]]; then
+    profile=$2
+    if [[ $profile != *-agent ]]; then
+        print -u2 "ocs: only *-agent AWS profiles may enter the sandbox"
+        exit 1
+    fi
+    shift 2
+    creds=$(aws configure export-credentials --profile "$profile" --format env-no-export) || exit
+    vars+=(${(f)creds} AWS_REGION="$(aws configure get region --profile "$profile")")
+fi
+
+case $1 in
+    run) shift; set -- run --auto "$@" ;;
+    '' | -* | */* | . | ..) set -- --auto "$@" ;;
+    # Other subcommands don't take --auto
+esac
+
+# Landlock can only grant paths that exist
+mkdir -p ~/.cache/nono-opencode/tmp ~/.local/share/nono-opencode/{claude,state}
+# nono's browser helper lives in TMPDIR, and the sandbox can't see the host's /tmp
+vars+=(TMPDIR="$HOME/.cache/nono-opencode/tmp")
+# Leave about a quarter of the CPUs free so agents can't freeze the machine
+cpus="0-$(( ($(getconf _NPROCESSORS_ONLN) - 1) * 3 / 4 ))"
+# HERDR_AGENT lets herdr detect opencode behind the nono wrapper; the sandbox never sees it
+# nono makes its own environ unreadable, so a parent sh carries the hint; "exit" stops sh from exec'ing nono
+# nono why --self only accepts its state file from a temp dir, so the inner sh copies it to the sandbox's /tmp
+exec env "${vars[@]}" HERDR_AGENT=opencode sh -c '"$@"; exit $?' ocs \
+    taskset -c "$cpus" nice -n 10 \
+    nono run --profile opencode --allow-cwd -- \
+    sh -c 'cp "$NONO_CAP_FILE" /tmp/ && export NONO_CAP_FILE="/tmp/${NONO_CAP_FILE##*/}" && exec "$@"' ocs \
+    opencode --standalone "$@"

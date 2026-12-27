@@ -1,0 +1,14 @@
+#!/usr/bin/env zsh
+# Log Claude in for ocs, which keeps its own login apart from ~/.claude
+# Sandboxed because agents can write to this config dir, so an unsandboxed claude could run hooks they planted
+
+# mise activate only runs in interactive shells
+path+=(~/.local/share/mise/shims)
+
+claude=$(readlink -f ~/.local/bin/claude)
+dir=~/.local/share/nono-opencode/claude
+# Landlock can only grant paths that exist
+mkdir -p ~/.cache/nono-opencode/tmp ~/.local/share/nono-opencode/state "$dir"
+cd "$dir" || exit
+# nono's browser helper lives in TMPDIR, and the sandbox can't see the host's /tmp
+TMPDIR=~/.cache/nono-opencode/tmp exec nono run --profile opencode --allow-cwd --read-file "$claude" -- "$claude" auth login
