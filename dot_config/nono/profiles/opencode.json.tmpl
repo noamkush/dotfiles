@@ -90,7 +90,9 @@
       "/snap/core24"
     ],
     "suppress_save_prompt": [
-      "$NONO_PACKAGES/nolabs-ai/opencode"
+      "$NONO_PACKAGES/nolabs-ai/opencode",
+      // The prompt preselects "grant", so a stray Enter on exit would make this writable.
+      "$HOME/.config/opencode"
     ],
     "read_file": [
       "/etc/gitconfig",
