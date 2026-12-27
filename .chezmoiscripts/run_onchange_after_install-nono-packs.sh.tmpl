@@ -1,0 +1,9 @@
+{{ if lookPath "nono" -}}
+#!/bin/sh
+set -eu
+
+# The nono profile inlines this pack's own, so check that for changes when raising the version
+nono pull nolabs-ai/opencode@0.4.2
+# Keeps nono update from moving past this version
+nono pin nolabs-ai/opencode
+{{ end -}}
